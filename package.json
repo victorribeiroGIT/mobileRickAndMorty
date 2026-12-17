@@ -4,11 +4,11 @@
   "private": true,
   "scripts": {
     "ng": "ng",
-    "start": "ionic serve",
-    "build": "ionic build",
+    "start": "ng serve mobile-rick-and-morty",
+    "build": "ng build mobile-rick-and-morty",
     "test": "ng test",
-    "android": "ionic cap run android",
-    "ios": "ionic cap run ios"
+    "android": "npx cap run android",
+    "ios": "npx cap run ios"
   },
   "dependencies": {
     "@angular/animations": "^20.3.0",

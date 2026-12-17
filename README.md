@@ -2,7 +2,7 @@
 
 Aplicação móvel híbrida desenvolvida com Ionic + Angular para consultar personagens e episódios da série usando dados reais da [Rick and Morty API](https://rickandmortyapi.com/).
 
-## Aluno:
+## Identificação do aluno
 
 - **Nome completo:** Victor Ribeiro Barbosa de Menezes
 - **Matrícula:** 01791754
@@ -38,44 +38,39 @@ As versões efetivamente instaladas ficam registradas no `package-lock.json`, ge
 - Windows 10/11, macOS ou Linux.
 - Node.js 20 LTS (ou versão compatível com Angular 20) e npm.
 - Git.
-- Ionic CLI: `npm install -g @ionic/cli`.
+- **Ionic CLI global: não é necessário** para instalar dependências, executar no navegador ou compilar a versão web. O projeto utiliza o Angular CLI instalado localmente pelo `npm install`.
 - Editor de código (por exemplo, Visual Studio Code).
 - Para Android: Android Studio, Android SDK e um emulador ou dispositivo com depuração USB.
 
-
 ## Obter o código e instalar
 
-Clone o repositório público:
+Clone o repositório público/baixe o zip:
 
 ```bash
-git clone https://github.com/SEU_USUARIO/mobileRickAndMorty.git
+git clone https://github.com/VictorribeiroGIT/mobileRickAndMorty.git
 cd mobileRickAndMorty
 ```
 
-Instale as dependências:
+Instale as dependências (incluindo o Angular CLI local do projeto):
 
 ```bash
 npm install
 ```
 
-Instale a CLI Ionic, caso ainda não esteja instalada:
-
-```bash
-npm install -g @ionic/cli
-```
+**Não é necessário instalar o Ionic CLI globalmente.**
 
 ## Executar no navegador
 
 ```bash
-ionic serve
+npm start
 ```
 
-O terminal informará o endereço local (normalmente `http://localhost:8100`). Abra-o no navegador. A aplicação consulta a API em tempo de execução; portanto, é necessária conexão com a internet.
+Esse comando executa o `ng serve` do Angular CLI instalado localmente no projeto. O terminal informará o endereço local (normalmente `http://localhost:4200`). Abra-o no navegador. A aplicação consulta a API em tempo de execução; portanto, é necessária conexão com a internet.
 
 ## Compilar
 
 ```bash
-ionic build
+npm run build
 ```
 
 O resultado web é gerado na pasta `www/`.
@@ -92,7 +87,7 @@ npx cap add android
 Depois de cada nova compilação web, sincronize os arquivos:
 
 ```bash
-ionic build
+npm run build
 npx cap sync android
 npx cap open android
 ```
@@ -140,18 +135,6 @@ mobileRickAndMorty/
 └── .gitignore
 ```
 
-## Teste em ambiente limpo antes da entrega
-
-Em outro computador, com os requisitos acima instalados:
-
-1. Clone o repositório.
-2. Entre na pasta `mobileRickAndMorty`.
-3. Execute `npm install`.
-4. Execute `ionic serve` e confira as duas abas, busca, filtros, paginação e estados de erro/vazio.
-5. Execute `ionic build`.
-6. Para validar Android, siga a seção de execução Android e rode em emulador ou dispositivo.
-
-Não copie `node_modules` nem a pasta `www` para o repositório. O teste deve ser feito a partir do clone e das instruções deste README.
 
 ## Licença
 
