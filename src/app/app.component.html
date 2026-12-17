@@ -1,0 +1,108 @@
+<ion-app>
+  <ion-header class="app-header">
+    <ion-toolbar>
+      <div class="brand">
+        <div class="brand-mark">R<span>&</span>M</div>
+        <div>
+          <ion-title>Rick and Morty</ion-title>
+          <p>Explore o multiverso</p>
+        </div>
+      </div>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content [fullscreen]="true">
+    <main class="page-shell">
+      <section class="intro">
+        <div class="eyebrow">GUIA DO MULTIVERSO</div>
+        <h1>O universo é <em>infinito.</em></h1>
+        <p>Encontre personagens e revisite os episódios da série.</p>
+      </section>
+
+      <ion-segment [value]="section" (ionChange)="switchSection($event.detail.value)" mode="ios" class="section-tabs">
+        <ion-segment-button value="characters"><ion-label>Personagens</ion-label></ion-segment-button>
+        <ion-segment-button value="episodes"><ion-label>Episódios</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <section class="filters" *ngIf="section === 'characters'">
+        <ion-searchbar placeholder="Buscar personagem..." [debounce]="450"
+          (ionInput)="onCharacterName($event.detail.value)" />
+        <ion-select aria-label="Filtrar por status" interface="popover" placeholder="Todos os status"
+          [value]="characterStatus" (ionChange)="onCharacterStatus($event.detail.value)">
+          <ion-select-option value="">Todos os status</ion-select-option>
+          <ion-select-option value="alive">Vivo</ion-select-option>
+          <ion-select-option value="dead">Morto</ion-select-option>
+          <ion-select-option value="unknown">Desconhecido</ion-select-option>
+        </ion-select>
+      </section>
+
+      <section class="filters episode-filter" *ngIf="section === 'episodes'">
+        <ion-searchbar placeholder="Buscar por nome ou código (S01E01)..." [debounce]="450"
+          (ionInput)="onEpisodeSearch($event.detail.value)" />
+      </section>
+
+      <div class="results-heading" *ngIf="!loading && !error">
+        <span>{{ section === 'characters' ? 'PERSONAGENS' : 'EPISÓDIOS' }}</span>
+        <small>{{ section === 'characters' ? (characterInfo?.count || 0) : (episodeInfo?.count || 0) }} resultados</small>
+      </div>
+
+      <div class="loading-state" *ngIf="loading">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Consultando o multiverso...</p>
+      </div>
+
+      <div class="error-state" *ngIf="error && !loading">
+        <div class="error-icon">!</div>
+        <h2>Não foi possível carregar os dados</h2>
+        <p>{{ error }}</p>
+        <ion-button fill="outline" (click)="retry()">Tentar novamente</ion-button>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading && !error && section === 'characters' && characters.length === 0">
+        <h2>Nenhum personagem encontrado</h2><p>Tente mudar o termo ou o filtro.</p>
+      </div>
+      <div class="empty-state" *ngIf="!loading && !error && section === 'episodes' && episodes.length === 0">
+        <h2>Nenhum episódio encontrado</h2><p>Tente outro nome ou código de episódio.</p>
+      </div>
+
+      <section class="character-grid" *ngIf="section === 'characters' && characters.length">
+        <ion-card class="character-card" *ngFor="let character of characters; trackBy: trackById">
+          <div class="character-image-wrap">
+            <img [src]="character.image" [alt]="character.name" loading="lazy">
+            <ion-badge [class.alive]="character.status === 'Alive'"
+              [class.dead]="character.status === 'Dead'">
+              <span class="status-dot"></span>{{ character.status === 'Alive' ? 'Vivo' : character.status === 'Dead' ? 'Morto' : 'Desconhecido' }}
+            </ion-badge>
+          </div>
+          <ion-card-header>
+            <ion-card-title>{{ character.name }}</ion-card-title>
+            <ion-card-subtitle>{{ character.species }} · {{ character.gender }}</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="detail-line"><span>ORIGEM</span><strong>{{ character.origin.name || 'Desconhecida' }}</strong></div>
+            <div class="detail-line"><span>LOCALIZAÇÃO</span><strong>{{ character.location.name || 'Desconhecida' }}</strong></div>
+          </ion-card-content>
+        </ion-card>
+      </section>
+
+      <section class="episode-list" *ngIf="section === 'episodes' && episodes.length">
+        <ion-card class="episode-card" *ngFor="let episode of episodes; trackBy: trackById">
+          <div class="episode-number">{{ episode.episode }}</div>
+          <div class="episode-info">
+            <ion-card-title>{{ episode.name }}</ion-card-title>
+            <ion-card-subtitle>{{ season(episode.episode) }}</ion-card-subtitle>
+            <p>Exibição original: {{ episode.air_date }}</p>
+          </div>
+        </ion-card>
+      </section>
+
+      <div class="load-more" *ngIf="!loading && !error && hasMore">
+        <ion-button expand="block" fill="outline" (click)="loadMore()" [disabled]="loadingMore">
+          <ion-spinner *ngIf="loadingMore" name="crescent"></ion-spinner>
+          <span *ngIf="!loadingMore">Carregar mais</span>
+        </ion-button>
+      </div>
+      <footer>Dados fornecidos pela <a href="https://rickandmortyapi.com/" target="_blank" rel="noopener">Rick and Morty API</a></footer>
+    </main>
+  </ion-content>
+</ion-app>
