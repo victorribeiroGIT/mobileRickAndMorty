@@ -153,10 +153,6 @@ Em outro computador, com os requisitos acima instalados:
 
 Não copie `node_modules` nem a pasta `www` para o repositório. O teste deve ser feito a partir do clone e das instruções deste README.
 
-## Compatibilidade do TypeScript com as definições do Ionic
-
-O arquivo `tsconfig.json` já inclui `"skipLibCheck": true` em `compilerOptions`. Essa opção evita a checagem de declarações de tipos de bibliotecas (`.d.ts`) de terceiros e resolve o conflito de tipagem apresentado pelo Ionic durante a compilação. Ela não desativa a checagem de tipos do código da aplicação.
-
 ## Licença
 
 Este projeto está distribuído sob a licença MIT. Consulte o arquivo [LICENSE](./LICENSE).
