@@ -34,7 +34,7 @@ Aplicação móvel híbrida desenvolvida com Ionic + Angular para consultar pers
 | Android SDK | API 35 (Android 15) |
 | RxJS | `~7.8.2` |
 
-As versões efetivamente instaladas ficam registradas no `package-lock.json`, gerado no primeiro `npm install`. O projeto usa componentes standalone do Ionic/Angular.
+As versões efetivamente instaladas ficam registradas no `package-lock.json`, já incluído no repositório.
 
 ## Requisitos de ambiente
 
@@ -175,6 +175,7 @@ mobileRickAndMorty/
 │   └── global.scss
 ├── angular.json
 ├── capacitor.config.ts
+├── package-lock.json
 ├── package.json
 ├── tsconfig.json
 ├── tsconfig.app.json
