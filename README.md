@@ -113,7 +113,7 @@ npx cap open android
 ```
 
 1. O Android Studio abre o projeto da pasta `android/`. Se o comando não encontrar o Android Studio, abra-o manualmente e use **File > Open** apontando para a pasta `android/` do projeto.
-2. Aguarde o fim do *Gradle Sync* (barra de progresso no canto inferior; na primeira vez baixa dependências e pode levar alguns minutos).
+2. Aguarde o fim do *Gradle Sync* (barra de progresso no canto inferior; na primeira vez baixa dependências e pode levar alguns minutos, e se o Studio pedir o jdk21, aceite).
 3. No topo, selecione o emulador ou o celular conectado e clique em **Run ▶** (`Shift+F10`).
 
 O app será instalado e aberto no dispositivo escolhido.
