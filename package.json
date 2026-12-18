@@ -8,7 +8,8 @@
     "build": "ng build mobile-rick-and-morty",
     "test": "ng test",
     "android": "npx cap run android",
-    "ios": "npx cap run ios"
+    "android:sync": "ng build mobile-rick-and-morty && cap sync android",
+    "android:open": "cap open android"
   },
   "dependencies": {
     "@angular/animations": "^20.3.0",

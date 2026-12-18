@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import {
   IonApp, IonHeader, IonToolbar, IonTitle, IonContent, IonSegment,
@@ -9,6 +10,12 @@ import {
 import { RickAndMortyService, Character, Episode, ApiPage } from './rick-and-morty.service';
 
 type Section = 'characters' | 'episodes';
+
+interface ListState {
+  loading: boolean;
+  loadingMore: boolean;
+  error: string;
+}
 
 @Component({
   selector: 'app-root',
@@ -22,7 +29,7 @@ type Section = 'characters' | 'episodes';
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   private api = inject(RickAndMortyService);
   section: Section = 'characters';
   characters: Character[] = [];
@@ -32,79 +39,102 @@ export class AppComponent implements OnInit {
   episodeSearch = '';
   characterInfo: ApiPage<Character>['info'] | null = null;
   episodeInfo: ApiPage<Episode>['info'] | null = null;
-  loading = false;
-  loadingMore = false;
-  error = '';
+
+  // Estado independente por aba: carregar uma não bloqueia nem contamina a outra.
+  private charState: ListState = { loading: false, loadingMore: false, error: '' };
+  private epState: ListState = { loading: false, loadingMore: false, error: '' };
+  private charSub?: Subscription;
+  private epSub?: Subscription;
   private characterPage = 1;
   private episodePage = 1;
 
+  get state(): ListState { return this.section === 'characters' ? this.charState : this.epState; }
+  get loading(): boolean { return this.state.loading; }
+  get loadingMore(): boolean { return this.state.loadingMore; }
+  get error(): string { return this.state.error; }
+
   ngOnInit(): void { this.loadCharacters(true); }
+
+  ngOnDestroy(): void {
+    this.charSub?.unsubscribe();
+    this.epSub?.unsubscribe();
+  }
 
   switchSection(value: string | number | undefined): void {
     if (value !== 'characters' && value !== 'episodes') return;
     this.section = value;
-    this.error = '';
-    if (value === 'characters' && this.characters.length === 0) this.loadCharacters(true);
-    if (value === 'episodes' && this.episodes.length === 0) this.loadEpisodes(true);
+    if (value === 'characters' && !this.charState.loading && this.characters.length === 0 && !this.charState.error) this.loadCharacters(true);
+    if (value === 'episodes' && !this.epState.loading && this.episodes.length === 0 && !this.epState.error) this.loadEpisodes(true);
   }
 
   onCharacterName(value: string | null | undefined): void {
-    this.characterName = value ?? '';
+    const name = value ?? '';
+    if (name === this.characterName) return;
+    this.characterName = name;
     this.loadCharacters(true);
   }
 
   onCharacterStatus(value: string | null | undefined): void {
-    this.characterStatus = value ?? '';
+    const status = value ?? '';
+    if (status === this.characterStatus) return;
+    this.characterStatus = status;
     this.loadCharacters(true);
   }
 
   onEpisodeSearch(value: string | null | undefined): void {
-    this.episodeSearch = value ?? '';
+    const search = value ?? '';
+    if (search === this.episodeSearch) return;
+    this.episodeSearch = search;
     this.loadEpisodes(true);
   }
 
   loadCharacters(reset: boolean): void {
-    if (this.loading || this.loadingMore) return;
+    const st = this.charState;
+    if (!reset && (st.loading || st.loadingMore)) return;
+    // Nova busca/filtro: cancela a requisição anterior em vez de ignorar o novo pedido.
+    this.charSub?.unsubscribe();
     if (reset) { this.characterPage = 1; this.characters = []; this.characterInfo = null; }
-    this.loading = reset;
-    this.loadingMore = !reset;
-    this.error = '';
-    this.api.getCharacters(this.characterPage, this.characterName.trim(), this.characterStatus)
+    st.loading = reset;
+    st.loadingMore = !reset;
+    st.error = '';
+    this.charSub = this.api.getCharacters(this.characterPage, this.characterName.trim(), this.characterStatus)
       .subscribe({
         next: (page) => {
           this.characters = reset ? page.results : [...this.characters, ...page.results];
           this.characterInfo = page.info;
           this.characterPage += 1;
-          this.loading = false;
-          this.loadingMore = false;
+          st.loading = false;
+          st.loadingMore = false;
         },
         error: (err: Error) => {
-          this.error = err.message;
-          this.loading = false;
-          this.loadingMore = false;
+          st.error = err.message;
+          st.loading = false;
+          st.loadingMore = false;
         }
       });
   }
 
   loadEpisodes(reset: boolean): void {
-    if (this.loading || this.loadingMore) return;
+    const st = this.epState;
+    if (!reset && (st.loading || st.loadingMore)) return;
+    this.epSub?.unsubscribe();
     if (reset) { this.episodePage = 1; this.episodes = []; this.episodeInfo = null; }
-    this.loading = reset;
-    this.loadingMore = !reset;
-    this.error = '';
-    this.api.getEpisodes(this.episodePage, this.episodeSearch.trim())
+    st.loading = reset;
+    st.loadingMore = !reset;
+    st.error = '';
+    this.epSub = this.api.getEpisodes(this.episodePage, this.episodeSearch.trim())
       .subscribe({
         next: (page) => {
           this.episodes = reset ? page.results : [...this.episodes, ...page.results];
           this.episodeInfo = page.info;
           this.episodePage += 1;
-          this.loading = false;
-          this.loadingMore = false;
+          st.loading = false;
+          st.loadingMore = false;
         },
         error: (err: Error) => {
-          this.error = err.message;
-          this.loading = false;
-          this.loadingMore = false;
+          st.error = err.message;
+          st.loading = false;
+          st.loadingMore = false;
         }
       });
   }

@@ -25,7 +25,7 @@
       </ion-segment>
 
       <section class="filters" *ngIf="section === 'characters'">
-        <ion-searchbar placeholder="Buscar personagem..." [debounce]="450"
+        <ion-searchbar placeholder="Buscar personagem..." [debounce]="450" [value]="characterName"
           (ionInput)="onCharacterName($event.detail.value)" />
         <ion-select aria-label="Filtrar por status" interface="popover" placeholder="Todos os status"
           [value]="characterStatus" (ionChange)="onCharacterStatus($event.detail.value)">
@@ -37,7 +37,7 @@
       </section>
 
       <section class="filters episode-filter" *ngIf="section === 'episodes'">
-        <ion-searchbar placeholder="Buscar por nome ou código (S01E01)..." [debounce]="450"
+        <ion-searchbar placeholder="Buscar por nome ou código (S01E01)..." [debounce]="450" [value]="episodeSearch"
           (ionInput)="onEpisodeSearch($event.detail.value)" />
       </section>
 
